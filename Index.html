@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EMO FRESHER vs. THE EVIL ELDER — a fast, funny brawl</title>
+
+  <!-- Tufte CSS (typography & layout) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tufte-css@1.8.0/tufte.min.css">
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    /* Page baseline to pair with Tufte CSS */
+    body {
+      background: #fffaf6;
+      color: #111;
+      font-family: "ETBembo", "Palatino Linotype", "Book Antiqua", serif;
+      margin: 0;
+      padding: 3rem 2rem;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    header.page-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      line-height: 1.05;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    button {
+      background: #111;
+      color: white;
+      border: none;
+      padding: .45rem .7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 2px 0 rgba(0,0,0,.12);
+    }
+    button:active { transform: translateY(1px); }
+
+    .meta {
+      font-size: .9rem;
+      color: #555;
+    }
+
+    /* The "stage" uses Tufte's wide measure but keeps things centered */
+    main.stage {
+      max-width: 65ch;
+      margin: 1.25rem auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .scene {
+      border-left: 2px solid rgba(0,0,0,.06);
+      padding: 1.25rem 1.25rem 1.25rem 1.75rem;
+      background: rgba(255,255,255,.9);
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+      min-height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .line {
+      font-size: 1.2rem;
+      line-height: 1.35;
+      max-width: 60ch;
+    }
+
+    .sidenote {
+      display:block;
+      margin-top: 1rem;
+      color: #666;
+      font-size: .95rem;
+    }
+
+    /* Flash overlay for red-page flash on punch */
+    .red-flash {
+      pointer-events: none;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9999;
+      mix-blend-mode: normal;
+      background: rgba(255,0,0,0); /* animated by JS */
+      transition: background .12s linear;
+    }
+
+    /* Comedic 'elder' portrait block, uses Tufte marginalia style */
+    .marginnote {
+      float: right;
+      width: 10rem;
+      margin-left: 1rem;
+      font-size: .85rem;
+      color: #444;
+      text-align: center;
+    }
+
+    footer {
+      margin-top: 2rem;
+      color: #666;
+      font-size: .92rem;
+    }
+
+    /* Respect prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .line { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="red-flash" id="redFlash" aria-hidden="true"></div>
+
+  <header class="page-header">
+    <div>
+      <h1>Midnight Seminar on Existentialism (Spoiler: fists)</h1>
+      <div class="meta">fast • funny • slapstick — click or press <strong>space</strong> to land a punch</div>
+    </div>
+
+    <div class="controls" aria-hidden="false">
+      <button id="punchBtn">LAND A PUNCH</button>
+      <button id="autoBtn">Auto (3 punches)</button>
+    </div>
+  </header>
+
+  <main class="stage" role="main">
+    <aside class="marginnote">
+      <strong>The Cast</strong>
+      <p><em>Emo Fresher</em><br>fresh haircut, stale energy drinks</p>
+      <p><em>Evil Elder</em><br>bad cardigan & moustache of malice</p>
+    </aside>
+
+    <section class="scene" aria-live="polite">
+      <div class="line" id="line">The lecture hall smelled of damp textbooks and destiny. The emo fresher rolled his sleeves up like someone auditioning for fate.</div>
+    </section>
+
+    <div class="sidenote" id="punchNote">Punches landed: <strong id="count">0</strong></div>
+  </main>
+
+  <footer>
+    Tone: comedic, cartoonish mayhem. No gore. Built with Tufte CSS + GSAP.
+  </footer>
+
+  <script>
+    // Story beats (keeps things short and punchy)
+    const beats = [
+      "The lecture hall smelled of damp textbooks and destiny. The emo fresher rolled his sleeves up like someone auditioning for fate.",
+      "Across the aisle the Evil Elder clicked his teeth together and declared 'This campus needs more... order.' The room pretended not to notice.",
+      "Our emo hero inhaled three energy drinks in a montage that the janitor would later politely ignore.",
+      "He pivoted. A comedic wind-up complete with dramatic eyeliner, and the first punch landed — a textbook-perfect whap of irony.",
+      "The Elder staggered, offended more than hurt; he produced a brolly of ominous ideas and swung theatrically.",
+      "Punch two: a textbook boomerang and a spilled latte created what historians will call 'a mood disturbance'.",
+      "Punch three: a somersault, an accidental high-five, and the Evil Elder's moustache took a bow. Crowd cheers (very small crowd).",
+      "Collapse: both parties dramatically slumped onto a beanbag. The emo fresher declared victory and immediately felt slightly guilty, then triumphant.",
+      "Curtain call: the Elder grinned, because he was theatrical evil, not permanently defeated. They both took a bow. Life, as ever, is weird."
+    ];
+
+    const lineEl = document.getElementById('line');
+    const countEl = document.getElementById('count');
+    const punchBtn = document.getElementById('punchBtn');
+    const autoBtn = document.getElementById('autoBtn');
+    const redFlash = document.getElementById('redFlash');
+
+    let index = 0;
+    let punchCount = 0;
+    let isAnimating = false;
+
+    // soft animate-in the first line
+    gsap.from(lineEl, {duration: 0.9, opacity: 0, y: 8, ease: "power2.out"});
+
+    function landPunch() {
+      if (isAnimating) return; // small guard to keep things snappy
+      isAnimating = true;
+
+      // increment story beat when punching (but never past end)
+      if (index < beats.length - 1) {
+        index++;
+      }
+
+      punchCount++;
+      countEl.textContent = punchCount;
+
+      // Flash the page red in a quick, dramatic way
+      // Use gsap for smoothness: ramp to a red overlay then fade out fast
+      gsap.timeline()
+        .to(redFlash, {backgroundColor: "rgba(255,0,0,0.65)", duration: 0.08, ease: "power1.out"})
+        .to(redFlash, {backgroundColor: "rgba(255,0,0,0.0)", duration: 0.28, ease: "power2.out", onComplete: ()=>{} });
+
+      // Soft text animation: a quick horizontal "punch" shake and tiny blur/scale
+      // (keeping it gentle — not jarring)
+      gsap.fromTo(lineEl, 
+        {x: -6, scale: 1.01, filter: "blur(0px)"},
+        {x: 6, duration: 0.12, yoyo: true, repeat: 3, ease: "sine.inOut", onComplete: () => {
+          // update the text after the mini-shake for nicer rhythm
+          lineEl.textContent = beats[index];
+
+          // a soft settle-in of the new line
+          gsap.fromTo(lineEl, {opacity:0, y:6}, {opacity:1, y:0, duration:0.42, ease:"power3.out", onComplete: () => { isAnimating = false; }});
+
+        }}
+      );
+    }
+
+    // hook up the button
+    punchBtn.addEventListener('click', () => landPunch());
+
+    // auto button: 3 quick punches
+    autoBtn.addEventListener('click', () => {
+      autoBtn.disabled = true;
+      let tries = 3;
+      (function doAuto() {
+        if (tries-- <= 0) { autoBtn.disabled = false; return; }
+        landPunch();
+        // schedule next one after a short delay (no waiting for user; fast paced)
+        setTimeout(doAuto, 380);
+      })();
+    });
+
+    // spacebar triggers punch; nice for fast play
+    window.addEventListener('keydown', (e) => {
+      // ignore input fields, though there aren't any here
+      if (e.code === 'Space') {
+        e.preventDefault();
+        landPunch();
+      }
+    });
+
+    // small accessibility: announce when story ends
+    const observer = new MutationObserver(() => {
+      if (index >= beats.length - 1) {
+        // tell screen readers that we're at the end
+        lineEl.setAttribute('aria-live', 'polite');
+        lineEl.setAttribute('role', 'status');
+      }
+    });
+    observer.observe(lineEl, {childList: true});
+
+    /* NOTES
+       - To change the red flash intensity/duration, tweak the gsap timeline durations above.
+       - Tufte CSS provides the typographic baseline; you can substitute or add your own styles.
+       - This is intentionally non-graphic: slapstick and over-the-top actions only.
+    */
+  </script>
+</body>
+</html>
